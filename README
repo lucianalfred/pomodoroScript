@@ -1,0 +1,138 @@
+PomodoroBlocker (Windows 11) — Mini Manual
+O que ele faz
+
+Fica rodando em segundo plano com um ícone na bandeja (tray).
+
+A cada 25 minutos:
+
+mostra um aviso
+
+espera 10 segundos
+
+bloqueia o PC
+
+Tem menu no ícone: Pause / Resume / Exit
+
+Inicia automaticamente quando o usuário faz logon.
+
+1) Requisitos
+
+Windows 11
+
+Windows PowerShell 5.1 (já vem no Windows 11)
+
+Permissão de administrador apenas para instalar a tarefa agendada
+
+2) Arquivos necessários
+
+Você precisa ter 2 arquivos na mesma pasta:
+
+PomodoroBlocker.ps1 (o programa)
+
+Setup.ps1 (instalador)
+
+Exemplo de pasta:
+
+C:\PomodoroBlocker\
+
+3) Instalação (1 minuto)
+
+Abra o PowerShell como Administrador
+
+Clique no botão Iniciar
+
+Digite powershell
+
+Botão direito → Run as administrator
+
+Vá até a pasta onde estão os scripts:
+
+cd "C:\PomodoroBlocker"
+
+
+Permita execução de scripts (somente uma vez):
+
+Set-ExecutionPolicy RemoteSigned -Force
+
+
+Execute o instalador:
+
+.\Setup.ps1
+
+
+Quando terminar, ele vai dizer:
+
+onde foi instalado (%APPDATA%\PomodoroBlocker)
+
+que a tarefa agendada foi criada
+
+4) Testar sem reiniciar
+
+Ainda no PowerShell:
+
+Start-ScheduledTask -TaskName "PomodoroBlocker"
+
+
+Para confirmar se está rodando:
+
+Get-ScheduledTask -TaskName "PomodoroBlocker" | Get-ScheduledTaskInfo
+
+
+Se aparecer:
+
+LastTaskResult : 267009
+significa RUNNING (em execução).
+
+5) Uso normal (no dia a dia)
+
+Depois de instalar:
+
+Ao ligar o PC e fazer logon, ele inicia sozinho.
+
+Você verá o ícone na bandeja:
+
+“Pomodoro Blocker - ACTIVE”
+
+Se o ícone não aparecer
+
+No Windows 11, ele pode ficar escondido:
+
+clique na setinha ^ perto do relógio
+
+procure o ícone
+
+arraste para fora para ficar sempre visível
+
+6) Como pausar / retomar / sair
+
+Clique com botão direito no ícone do tray:
+
+Pause → pausa o timer
+
+Resume → volta a contar
+
+Exit → encerra o programa
+
+Nota: se você clicar Exit, ele só volta no próximo logon (ou se iniciar a tarefa manualmente).
+
+7) Desinstalação (remover tudo)
+
+Abra PowerShell como Administrador e rode:
+
+Unregister-ScheduledTask -TaskName "PomodoroBlocker" -Confirm:$false
+Remove-Item "$env:APPDATA\PomodoroBlocker" -Recurse -Force
+
+8) Problemas comuns (rápido)
+“Não inicia ao ligar”
+
+Verifique se a tarefa existe:
+
+Get-ScheduledTask -TaskName "PomodoroBlocker"
+
+“Não vejo o ícone”
+
+Ele pode estar em Hidden icons no Win11.
+
+“Não aparece aviso”
+
+Pode estar atrás de outras janelas. Mas o bloqueio deve acontecer.
