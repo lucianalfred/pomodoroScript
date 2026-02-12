@@ -2,8 +2,23 @@
 # Locks workstation every 25 minutes with a tray icon (Pause/Resume/Exit).
 # ASCII only.
 
+$ErrorActionPreference = "Stop"
 
-$log = Join-Path $env:APPDATA "PomodoroBlocker\run.log"
+$log = Join-Path $PSScriptRoot "PomodoroBlocker.log"
+"=== START $(Get-Date) ===" | Out-File $log -Append -Encoding utf8
+
+while ($true) {
+    try {
+        # TODO: tua lógica aqui (bloqueio/checagem/etc)
+
+        Start-Sleep -Seconds 5
+    }
+    catch {
+        "[$(Get-Date)] ERROR: $($_.Exception.Message)" | Out-File $log -Append -Encoding utf8
+        Start-Sleep -Seconds 10
+    }
+}
+
 "START  $(Get-Date -Format s)" | Out-File -FilePath $log -Append -Encoding ascii
 
 trap {

@@ -1,21 +1,21 @@
 $taskName = "PomodoroBlocker"
-$scriptPath = Join-Path $env:APPDATA "PomodoroBlocker\PomodoroBlocker.ps1"
+$task = Get-ScheduledTask -TaskName $taskName
 
-# (1) Acao: iniciar PowerShell com janela oculta
-$action = New-ScheduledTaskAction -Execute "$env:WINDIR\System32\WindowsPowerShell\v1.0\powershell.exe" `
-  -Argument "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$scriptPath`""
+# Garante: sem limite de tempo de execução
+$task.Settings.ExecutionTimeLimit = "PT0S"   # 0 = sem limite
 
-# (2) Trigger: ao fazer logon
-$trigger = New-ScheduledTaskTrigger -AtLogOn
+# Garante: se cair, reinicia
+$task.Settings.RestartCount    = 999
+$task.Settings.RestartInterval = "PT1M"
 
-# (3) Settings: permitir executar indefinidamente
-$settings = New-ScheduledTaskSettingsSet `
-  -AllowStartIfOnBatteries `
-  -DontStopIfGoingOnBatteries `
-  -MultipleInstances IgnoreNew `
-  -ExecutionTimeLimit (New-TimeSpan -Hours 0)  # 0 = sem limite
+# Evita parar por energia/idle
+$task.Settings.DisallowStartIfOnBatteries = $false
+$task.Settings.StopIfGoingOnBatteries     = $false
+$task.Settings.IdleSettings.StopOnIdleEnd = $false
+$task.Settings.IdleSettings.RestartOnIdle = $true
 
-# (4) Registrar tarefa para o utilizador atual (interativo)
-Register-ScheduledTask -TaskName $taskName -Action $action -Trigger $trigger -Settings $settings -Force
+Set-ScheduledTask -TaskName $taskName -Settings $task.Settings
 
-Write-Host "Task created: $taskName"
+Start-ScheduledTask -TaskName "PomodoroBlocker"
+Start-Sleep 3
+Get-ScheduledTaskInfo -TaskName "PomodoroBlocker"
